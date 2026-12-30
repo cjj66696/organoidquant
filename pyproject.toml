@@ -1,0 +1,21 @@
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[project]
+name = "organoidquant"
+version = "0.1.0"
+description = "Physical measurements of 3D fluorescence images, tissue masks and labeled cells"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = ["numpy>=1.26", "scipy>=1.12", "pandas>=2.2", "scikit-image>=0.24", "tifffile>=2024.5.10"]
+keywords = ["microscopy", "organoid", "morphometry", "fluorescence"]
+
+[project.scripts]
+organoidquant = "organoidquant.cli:main"
+
+[project.urls]
+Repository = "https://github.com/cjj66696/organoidquant"
+
+[tool.uv.build-backend]
+source-include = ["tests/*.py", "examples/*.py", "examples/quickstart.ipynb", "docs/*.md", "skills/organoid-analysis/SKILL.md"]
