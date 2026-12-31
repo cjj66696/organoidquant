@@ -8,6 +8,7 @@
 !/src/organoidquant/*.py
 !/examples/
 !/examples/synthetic.py
+!/examples/volumes.py
 !/examples/quickstart.ipynb
 !/tests/
 !/tests/*.py

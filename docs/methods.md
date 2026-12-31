@@ -31,3 +31,28 @@ The foreground voxels of a supplied centreline form a 26-neighbour graph. Each u
 ## Verification scope
 
 Synthetic tests cover cuboids, singleton labels, sparse IDs, permutations, empty inputs, TIFF axes, projections, signal statistics, directed neighbour offsets and random graphs. The reference graph implementation enumerates pairs of points independently. Numerical checks alone cannot establish accuracy for a new acquisition or segmentation pipeline.
+
+## Optional nuclear segmentation
+
+The classic Cellpose 3 adapter accepts a finite ZYX intensity volume with square XY pixels. The default uses the local nuclei cache. Loading with explicit download permission delegates weight acquisition to the backend. No model weights are shipped. Reuse the model object between calls. The package never trains a network.
+
+The 3D path passes anisotropy Z/X to the backend. Diameter is expressed in XY pixels. A single plane uses 2D inference. With mode "slices", each plane gets independent IDs and no stitching. The minimum size counts voxels per returned object or pixels per plane in slice mode. An object ID is compacted once after filtering. Review the backend parameters and segmentation against the original channel before interpreting a measurement. The supplied smoke test uses two synthetic objects and checks distinct IDs, background and mid-plane continuity.
+
+## Bright tube reconstruction and surface export
+
+Use a single registered channel with bright tubular structures. Preprocessing is optional and separate. Frangi filtering operates on an isotropic working grid using linear interpolation, an origin at the first voxel centre and nearest padding. The default grid step is the smallest input spacing. The working grid has a configurable voxel limit. Choose a coarser grid or crop large fields with care. Sigma values in micrometres are filter scales, not measured vessel radii.
+
+The response is interpolated back to the input grid. Seeds at or above the upper percentile of positive response grow through voxels at or above the lower percentile with 26-connectivity. Components below min_voxels are dropped. The default percentiles (95, 99) illustrate a selective threshold. Inspect the response and mask before using the skeleton. Sampling and thinning can affect graph topology. A nonempty mask can yield no skeleton. Constant images return empty masks.
+
+Marching cubes uses level 0.5 over a binary mask padded by one background voxel. This closes surfaces at cropped boundaries, including objects reaching the image edge. The padding offset is removed. Return values are XYZ vertices in micrometres and outward zero-based triangles. OBJ uses one-based faces. Surface coordinates can extend half a voxel beyond the outermost centres. Volumes come from mask voxel counts.
+
+## Spatial statistics
+
+Analyze one registered field at a time. Each positive ID contributes its centroid in physical ZYX coordinates, even if its voxels are disconnected. Tissue depth and distance to a supplied vessel mask sample Euclidean distance maps at the nearest rounded centroid voxel (ties to even). Centroids outside tissue have undefined depth. Empty vessels and absent neighbour groups yield NaN. Nearest-neighbour distances use continuous centroids, exclude the same row and allow other coincident points. Per-group distances and grid entropy require one externally supplied group label per point in row order. Local Shannon entropy uses log base two in occupied half-open cubes anchored at zero. No biological stage is inferred.
+
+For n points and observation volume V, count ordered pairs of distinct rows within distance r, including the upper bound. Multiply the count by V / (n × (n − 1)). L = (3K / (4π))^(1/3). Fewer than two points yield undefined curves.
+
+- With volume_um3, no edge correction is applied. Boundary truncation can bias K downward.
+- With box_um, coordinates must lie in a zero-based rectangular observation window. Each pair is weighted by the reciprocal overlap fraction of the box and its translation by the pair displacement. This fraction is the product over axes of (1 − absolute displacement / side length). Radii must be smaller than the shortest side. Large radii can produce unstable weights. Use the actual observation window, never just the extrema of detected points.
+
+Interpret K and L as descriptive summaries. No significance, confidence envelope or validation against experimental ground truth is implied.

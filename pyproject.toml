@@ -4,12 +4,15 @@ build-backend = "uv_build"
 
 [project]
 name = "organoidquant"
-version = "0.1.0"
+version = "0.2.0"
 description = "Physical measurements of 3D fluorescence images, tissue masks and labeled cells"
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = ["numpy>=1.26", "scipy>=1.12", "pandas>=2.2", "scikit-image>=0.24", "tifffile>=2024.5.10"]
 keywords = ["microscopy", "organoid", "morphometry", "fluorescence"]
+
+[project.optional-dependencies]
+cellpose = ["cellpose==3.1.1.3", "numpy<2.1"]
 
 [project.scripts]
 organoidquant = "organoidquant.cli:main"
